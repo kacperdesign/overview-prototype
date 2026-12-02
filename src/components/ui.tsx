@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowDown, ArrowDownUp, ArrowUp } from 'lucide-react'
 import { bandOf, type InstrumentStatus } from '../data/model'
 import { pct } from '../lib/format'
@@ -49,21 +50,54 @@ export function useDismiss(open: boolean, close: () => void, ref: RefObject<HTML
   }, [open, close, ref])
 }
 
-/** Dark tooltip under its trigger (the canvas draws it for truncated names and the monthly report status). */
+/**
+ * Dark tooltip next to its trigger (the canvas draws it for truncated names and the monthly report status).
+ * It is drawn in a portal with fixed position, so a table's rounded `overflow-hidden` frame cannot clip it;
+ * it opens below the trigger and flips above when there is no room.
+ */
 export function Tooltip({ text, children, align = 'left', width }: { text: string; children: ReactNode; align?: 'left' | 'right'; width?: number }) {
+  const trigger = useRef<HTMLSpanElement>(null)
+  const tip = useRef<HTMLSpanElement>(null)
+  const [open, setOpen] = useState(false)
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
+
+  useLayoutEffect(() => {
+    if (!open || !trigger.current || !tip.current) return setPos(null)
+    const t = trigger.current.getBoundingClientRect()
+    const w = tip.current.offsetWidth
+    const h = tip.current.offsetHeight
+    const left = Math.max(8, Math.min(align === 'left' ? t.left : t.right - w, window.innerWidth - w - 8))
+    const below = t.bottom + 6
+    const top = below + h > window.innerHeight - 8 ? Math.max(8, t.top - 6 - h) : below
+    setPos({ top, left })
+  }, [open, align, text])
+
+  useEffect(() => {
+    if (!open) return
+    const close = () => setOpen(false)
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [open])
+
   return (
-    <span className="group/tip relative inline-flex max-w-full">
+    <span ref={trigger} className="inline-flex max-w-full" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>
       {children}
-      <span
-        role="tooltip"
-        style={width ? { width } : undefined}
-        className={cx(
-          'pointer-events-none absolute top-[calc(100%+6px)] z-30 hidden rounded-lg bg-gray-950 px-3 py-1.5 text-[12px] leading-[18px] font-medium text-white group-hover/tip:block group-focus-within/tip:block',
-          align === 'left' ? 'left-0 whitespace-nowrap' : 'right-0',
+      {open &&
+        createPortal(
+          <span
+            ref={tip}
+            role="tooltip"
+            style={{ position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, width, visibility: pos ? 'visible' : 'hidden' }}
+            className={cx('pointer-events-none z-[100] rounded-lg bg-gray-950 px-3 py-1.5 text-[12px] leading-[18px] font-medium text-white', !width && 'whitespace-nowrap')}
+          >
+            {text}
+          </span>,
+          document.body,
         )}
-      >
-        {text}
-      </span>
     </span>
   )
 }

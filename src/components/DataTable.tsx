@@ -43,7 +43,8 @@ export function DataTable<T>({ columns, rows, template, rowKey, defaultSort, det
     setSort((s) => (s?.key === c.key ? { key: c.key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key: c.key, dir: 'asc' }))
   }
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+    <div className="thin-scroll overflow-x-auto rounded-xl border border-gray-200 bg-white">
+     <div className="min-w-[1040px]">
       <div className="grid h-12 border-b border-gray-200 bg-gray-50" style={{ gridTemplateColumns: template }}>
         {columns.map((c, i) => (
           <div key={c.key} className={cx('flex items-center py-1.5', i === 0 ? 'pr-2 pl-3' : 'border-l border-gray-200 px-2', c.align === 'right' && 'justify-end')}>
@@ -77,6 +78,7 @@ export function DataTable<T>({ columns, rows, template, rowKey, defaultSort, det
           </div>
         )
       })}
+     </div>
     </div>
   )
 }
