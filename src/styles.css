@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/poppins/600.css';
+
+/* Tokens from the canvas style guide (LabLogs: shadcn new-york + Tailwind v4, light only). Grays are Tailwind's own. */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'Poppins', 'Inter Variable', system-ui, sans-serif;
+
+  --color-primary-50: #f1f8fe;
+  --color-primary-100: #e1effe;
+  --color-primary-200: #c3e0ff;
+  --color-primary-300: #95c7fe;
+  --color-primary-400: #52a8ff;
+  --color-primary-500: #388eeb;
+  --color-primary-600: #1f74d7;
+  --color-primary-700: #0059c3;
+  --color-primary-800: #00459c;
+  --color-primary-900: #003376;
+  --color-primary-950: #02214e;
+
+  --color-success-50: #eef9f9;
+  --color-success-200: #bff0ef;
+  --color-success-500: #5fdddd;
+  --color-success-700: #177b7b;
+  --color-success-900: #034747;
+
+  --color-warning-50: #fbf7e8;
+  --color-warning-200: #f8e1a6;
+  --color-warning-500: #ebb634;
+  --color-warning-700: #916102;
+  --color-warning-900: #55350d;
+
+  --color-danger-50: #fff1f2;
+  --color-danger-200: #ffccd3;
+  --color-danger-300: #ffa1ad;
+  --color-danger-500: #fe2657;
+  --color-danger-700: #c1003a;
+  --color-danger-900: #8b0836;
+}
+
+@layer base {
+:root {
+  color-scheme: light;
+  --card-bg: #ffffff;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-gray-50);
+  color: var(--color-gray-950);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums; /* the canvas renders digits tabular */
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[role='option']:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+}
+
+@layer components {
+/* KPI cards: white fill with the blue-to-teal gradient border from the canvas */
+.card-grad {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+    linear-gradient(120deg, rgb(82 168 255 / 0.6) 14.644%, rgb(95 221 221 / 0.6) 85.356%) border-box;
+}
+
+.hero-grad {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(120deg, rgb(82 168 255 / 0.4) 14.644%, rgb(95 221 221 / 0.4) 85.356%) padding-box,
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(120deg, rgb(82 168 255 / 0.6) 14.644%, rgb(95 221 221 / 0.6) 85.356%) border-box;
+}
+
+.eyebrow {
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gray-700);
+}
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gray-300) transparent;
+}
+}
