@@ -27,6 +27,7 @@ interface Ctx extends FilterState {
   presetLabel: string
   choosePreset: (id: Exclude<PresetId, 'custom'>) => void
   setCustomRange: (from: string, to: string) => void
+  chooseCustom: () => void
   apply: () => void
   applySites: (ids: Set<string>, hideNotLive: boolean) => void
   applyTypes: (ids: Set<string>) => void
@@ -57,6 +58,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
     setS((o) => ({ ...o, preset: id, from: p.from, to: p.to, applied: true }))
   }, [])
   const setCustomRange = useCallback((from: string, to: string) => setS((o) => ({ ...o, preset: 'custom', from, to, applied: false })), [])
+  const chooseCustom = useCallback(() => setS((o) => ({ ...o, preset: 'custom' })), [])
   const apply = useCallback(() => setS((o) => ({ ...o, applied: true })), [])
   const applySites = useCallback((ids: Set<string>, hideNotLive: boolean) => setS((o) => ({ ...o, siteIds: ids, hideNotLive })), [])
   const applyTypes = useCallback((ids: Set<string>) => setS((o) => ({ ...o, typeIds: ids })), [])
@@ -71,6 +73,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       presetLabel: s.preset === 'custom' ? 'Custom range' : PRESETS.find((p) => p.id === s.preset)!.label,
       choosePreset,
       setCustomRange,
+      chooseCustom,
       apply,
       applySites,
       applyTypes,
@@ -79,7 +82,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       sitesIsAll,
       typesIsAll: s.typeIds.size === TYPES.length,
     }
-  }, [s, choosePreset, setCustomRange, apply, applySites, applyTypes, clearSites, clearTypes])
+  }, [s, choosePreset, setCustomRange, chooseCustom, apply, applySites, applyTypes, clearSites, clearTypes])
 
   return <FiltersContext.Provider value={value}>{children}</FiltersContext.Provider>
 }

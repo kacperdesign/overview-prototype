@@ -4,7 +4,7 @@ import { PageHeader } from '../components/PageHeader'
 import { BandChip, EngagementCard, Hero, HeroLink, KpiCard } from '../components/Kpi'
 import { FilterBanner, FilterBar } from '../components/FilterBar'
 import { DataTable, GroupBy, NumCell, ScoreTabs, inTab, type Column } from '../components/DataTable'
-import { LinkButton, ScoreBadge } from '../components/ui'
+import { LinkButton, ScoreBadge, cx } from '../components/ui'
 import { siteKpi, typeKpi } from '../data/kpi'
 import type { InstrumentType, ScoreTab, Site } from '../data/model'
 import { LIVE_SITES, SITES } from '../data/sites'
@@ -56,7 +56,7 @@ export function Overview({ mode }: { mode: 'site' | 'type' }) {
   return (
     <>
       <PageHeader title="Overview" />
-      <div className="mt-8 flex gap-3">
+      <div className={cx('mt-8 gap-3', mode === 'site' ? 'flex' : 'grid grid-cols-3')}>
         {mode === 'site' ? (
           <Hero>
             <div className="flex flex-col gap-3">
@@ -78,7 +78,7 @@ export function Overview({ mode }: { mode: 'site' | 'type' }) {
             </div>
           </Hero>
         ) : (
-          <Hero>
+          <Hero fill>
             <div className="flex flex-col gap-2">
               <span className="eyebrow !text-gray-800">Compliance score by instrument type</span>
               <span className="font-heading text-[80px] leading-[80px] font-semibold text-gray-800">{kpi.score === null ? '—' : pct(kpi.score)}</span>
@@ -100,7 +100,7 @@ export function Overview({ mode }: { mode: 'site' | 'type' }) {
             <KpiCard eyebrow="Down for maintenance" value={kpi.down} suffix={plural(kpi.down, 'instrument')} arrow onClick={soon('Opens instruments down for maintenance')} caption={`${kpi.mReports} service ${plural(kpi.mReports, 'report')} in this range`} />
           </div>
         ) : (
-          <div className="grid flex-1 grid-cols-2 gap-3">
+          <div className="col-span-2 grid grid-cols-2 gap-3">
             <KpiCard eyebrow="Downtime by instrument type" value={pct(kpi.downPct)} suffix={`${num(kpi.downHours)} hours down`} arrow onClick={soon('Opens downtime by instrument type')} caption={`Unplanned downtime as a share of all hours in the range (planned maintenance excluded), ${kpi.downCaption}.`} />
             <KpiCard eyebrow="Compliance reviews" value={num(kpi.reviews)} tone="danger" arrow onClick={soon('Opens the noncompliance tab')} caption="Not in scores until resolved. Opens the noncompliance tab with these instrument types and dates applied." />
             <EngagementCard value={kpi.engagement} caption="Completed tasks vs the previous period." onClick={soon('Opens the engagement report')} />

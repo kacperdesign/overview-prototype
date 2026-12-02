@@ -150,7 +150,7 @@ function eastgate(): Department[] {
 // name, score, failures, nce, date changes, service reports, reviews, monthly reports, downtime h, instrument h, engagement, down, mReports, ready
 type Row = [string, number | null, number, number, number, number, number, number, number, number, number, number, number, number]
 const DRAWN: Row[] = [
-  ['Eastgate Clinical Laboratory', 50.0, 3, 3, 1, 0, 2802, 6, 220, 4900, 7.5, 0, 0, 0],
+  ['Eastgate Clinical Laboratory', 50.0, 3, 3, 1, 0, 360, 1, 220, 4900, 7.5, 0, 0, 0],
   ['Copperfield Outpatient Lab', 68.2, 2, 2, 0, 1, 2006, 2, 150, 4800, 5.2, 0, 0, 0],
   ['Alder Bay Blood Bank', 90.6, 4, 3, 2, 2, 968, 0, 180, 4700, 6.3, 1, 2, 0],
   ['Sunfield Family Medicine Lab', 96.8, 1, 0, 1, 3, 802, 0, 60, 4733, 4.8, 0, 0, 0],
@@ -185,22 +185,27 @@ function build(): Site[] {
       reportsDone: 0, reportsTotal, ready, downHours, instHours, engagement, down, mReports,
     }
     const departments = name.startsWith('Eastgate') ? eastgate() : live ? buildDepartments(base, r) : []
+    // Hours the site's instruments were in service in the range: one 730-hour month per instrument on its pages.
+    const instruments = departments.reduce((a, d) => a + d.units.reduce((b, u) => b + u.instruments.length, 0), 0)
     sites.push({
       ...base,
+      instHours: live ? instruments * 730 : 0,
       departments,
       ...(name.startsWith('Eastgate') ? { pageReviews: 360, pageReports: { done: 0, total: 1, ready: 0 } } : {}),
     })
   }
   DRAWN.forEach((row) => add(row))
-  // The canvas draws 12 of the 46 live sites; the other 34 (2 scored, 32 with no data) carry the remaining 544 reviews.
-  const reviews = split(544, 34, r)
+  // The canvas draws 12 of the 46 live sites; the other 34 (2 scored, 32 with no data) carry the rest of the 10,580 reviews
+  // (Eastgate's row says 360, as its own page does) and of the 2,290 downtime hours.
+  const reviews = split(10580 - 360 - 2006 - 968 - 802 - 764 - 612 - 540 - 432 - 366 - 298 - 240 - 206, 34, r)
+  const downs = split(2290 - 1200, 34, r)
   for (let i = 0; i < 34; i++) {
     const scored = i < 2
     add([
       `${PLACES[i]} ${KINDS[i % KINDS.length]}`,
       scored ? 100.0 : null,
       int(r, 0, 3), int(r, 0, 2), int(r, 0, 2), int(r, 0, 3), reviews[i], int(r, 0, 6),
-      int(r, 10, 60), 4700, round1(6 + r() * 4), 0, 0, 0,
+      downs[i], 4700, round1(6 + r() * 4), 0, i === 0 ? 1 : 0, 0,
     ])
   }
   NOT_LIVE.forEach((name) => add([name, null, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], false))

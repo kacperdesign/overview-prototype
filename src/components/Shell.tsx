@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { File, LayoutGrid, LogOut, Monitor, PanelRightClose, PanelRightOpen, Pipette, Settings, SquareCheckBig, type LucideIcon } from 'lucide-react'
-import logo from '../assets/logo.svg'
+import { Logo } from './Logo'
 import { useToast } from '../state/toast'
 import { cx } from './ui'
 
@@ -26,19 +26,35 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
       >
         <div className="flex flex-col gap-4">
-          <div className={cx('flex items-center px-2', collapsed ? 'flex-col gap-3' : 'justify-between')}>
+          <div className="group flex h-9 items-center justify-between px-2">
             <div className="flex items-center gap-2">
-              <img src={logo} alt="" width={24} height={36} />
-              {!collapsed && <span className="font-heading text-[16px] leading-6 font-semibold text-gray-950">LabLogs</span>}
+              {collapsed ? (
+                <button
+                  type="button"
+                  aria-label="Expand sidebar"
+                  onClick={() => setCollapsed(false)}
+                  className="relative flex h-9 min-w-6 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-gray-950 hover:text-primary-600"
+                >
+                  <span className="flex group-hover:hidden group-focus-within:hidden"><Logo /></span>
+                  <PanelRightClose size={16} strokeWidth={1.5} className="hidden group-hover:block group-focus-within:block" aria-hidden />
+                </button>
+              ) : (
+                <>
+                  <Logo />
+                  <span className="font-heading text-[16px] leading-6 font-semibold text-gray-950">LabLogs</span>
+                </>
+              )}
             </div>
-            <button
-              type="button"
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              onClick={() => setCollapsed((c) => !c)}
-              className="flex size-5 items-center justify-center rounded border-0 bg-transparent p-0 text-gray-950 hover:text-primary-600"
-            >
-              {collapsed ? <PanelRightClose size={20} strokeWidth={1.5} /> : <PanelRightOpen size={20} strokeWidth={1.5} />}
-            </button>
+            {!collapsed && (
+              <button
+                type="button"
+                aria-label="Collapse sidebar"
+                onClick={() => setCollapsed(true)}
+                className="flex size-5 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-gray-950 hover:text-primary-600"
+              >
+                <PanelRightOpen size={16} strokeWidth={1.5} />
+              </button>
+            )}
           </div>
           <nav className="flex flex-col gap-1" aria-label="Main">
             {NAV.map(({ label, icon: Icon, to }) => {

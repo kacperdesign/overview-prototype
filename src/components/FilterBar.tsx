@@ -130,7 +130,10 @@ function PresetMenu() {
             role="option"
             aria-selected={f.preset === 'custom'}
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              f.chooseCustom()
+              setOpen(false)
+            }}
             className={cx('flex h-9 w-full items-center gap-2.5 rounded-lg border-0 px-2.5 text-left text-[14px] leading-[22px]', f.preset === 'custom' ? 'bg-primary-50 font-semibold text-gray-700' : 'bg-transparent hover:bg-gray-50')}
           >
             <span className="flex size-4 shrink-0 items-center justify-center">{f.preset === 'custom' && <Check size={16} strokeWidth={1.5} className="text-gray-700" />}</span>
@@ -144,19 +147,28 @@ function PresetMenu() {
 
 function RangeControls() {
   const f = useFilters()
+  const custom = f.preset === 'custom'
   return (
     <div className="flex items-center gap-3">
       <PresetMenu />
-      <DateField label="From" value={f.from} onPick={(iso) => f.setCustomRange(iso, iso > f.to ? iso : f.to)} />
-      <DateField label="To" value={f.to} onPick={(iso) => f.setCustomRange(iso < f.from ? iso : f.from, iso)} />
-      <button
-        type="button"
-        disabled={f.applied}
-        onClick={f.apply}
-        className={cx('h-9 min-w-[83px] rounded-lg border-0 bg-primary-600 px-4 text-[14px] leading-[22px] font-medium text-white', f.applied ? 'cursor-default opacity-50' : 'cursor-pointer hover:bg-primary-700')}
-      >
-        {f.applied ? 'Applied' : 'Apply'}
-      </button>
+      {custom ? (
+        <>
+          <DateField label="From" value={f.from} onPick={(iso) => f.setCustomRange(iso, iso > f.to ? iso : f.to)} />
+          <DateField label="To" value={f.to} onPick={(iso) => f.setCustomRange(iso < f.from ? iso : f.from, iso)} />
+          <button
+            type="button"
+            disabled={f.applied}
+            onClick={f.apply}
+            className={cx('h-9 min-w-[83px] rounded-lg border-0 bg-primary-600 px-4 text-[14px] leading-[22px] font-medium text-white', f.applied ? 'cursor-default opacity-50' : 'cursor-pointer hover:bg-primary-700')}
+          >
+            {f.applied ? 'Applied' : 'Apply'}
+          </button>
+        </>
+      ) : (
+        <span className="text-[14px] leading-[22px] text-gray-600" aria-live="polite">
+          Showing <span className="font-medium text-gray-950">{`${f.rangeLabel}, ${f.to.slice(0, 4)}`}</span>
+        </span>
+      )}
     </div>
   )
 }

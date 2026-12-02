@@ -116,7 +116,7 @@ function genSites(t: { name: string; score: number | null; instruments: number; 
 
 type Def = [name: string, score: number | null, instruments: number, offline: number, failures: number, sites: number]
 const DEFS: Def[] = [
-  ['AU 700', 71.4, 30, 4, 88, 5],
+  ['AU 700', 71.4, 24, 3, 86, 5],
   ['Manual Wright Stain', 74.6, 9, 0, 7, 3],
   ['Cepheid GeneXpert', 77.9, 8, 0, 6, 4],
   ['Roche cobas c503', 78.8, 5, 0, 4, 2],
@@ -146,27 +146,47 @@ const DEFS: Def[] = [
   ['Vitros ECi', null, 3, 0, 0, 1],
 ]
 
+// The four types selected on the canvas's "Filtered" screen, with the figures that make its cards add up
+// (2,140 reviews, engagement −3.0) and that stay within the all-types totals (10,580 reviews, 2,290 downtime hours, engagement 8.0).
+export const DRAWN_FILTER_IDS = ['abbott-architect-ci4100', 'au-700', 'bd-phoenix-m50', 'beckman-dxh-900']
+const DRAWN_FIGURES: Record<string, { reviews: number; downHours: number; engagement: number }> = {
+  'au-700': { reviews: 1150, downHours: 1100, engagement: -4.5 },
+  'abbott-architect-ci4100': { reviews: 520, downHours: 300, engagement: -2.0 },
+  'beckman-dxh-900': { reviews: 330, downHours: 160, engagement: -3.5 },
+  'bd-phoenix-m50': { reviews: 140, downHours: 80, engagement: -2.0 },
+}
+
 function build(): InstrumentType[] {
   const r = mulberry32(700)
-  return DEFS.map(([name, score, instruments, offline, failures, siteCount], idx) => ({
-    id: slug(name),
-    name,
-    score,
-    instruments,
-    online: instruments - offline,
-    offline,
-    failures,
-    siteCount,
-    sites: name === 'AU 700' ? au700(r) : genSites({ name, score, instruments, offline, failures, siteCount }, idx, r),
-    downHours: Math.round(instruments * (4 + r() * 10)),
-    reviews: int(r, 120, 700),
-    engagement: Math.round((4 + r() * 9) * 10) / 10,
-    down: offline,
-    mReports: offline ? 3 : int(r, 0, 1),
-  }))
+  const others = DEFS.filter(([name]) => !DRAWN_FIGURES[slug(name)])
+  const reviews = split(10580 - 2140, others.length, r)
+  const downHours = split(2290 - 1640, others.length, r)
+  // engagement of the other types: random, shifted so that all 27 average 8.0
+  const raw = others.map(() => 6 + r() * 8)
+  const shift = (8 * DEFS.length + 12 - raw.reduce((a, b) => a + b, 0)) / raw.length
+  const engagement = raw.map((x) => Math.round((x + shift) * 10) / 10)
+  let k = 0
+  return DEFS.map(([name, score, instruments, offline, failures, siteCount], idx) => {
+    const drawn = DRAWN_FIGURES[slug(name)]
+    const i = drawn ? -1 : k++
+    return {
+      id: slug(name),
+      name,
+      score,
+      instruments,
+      online: instruments - offline,
+      offline,
+      failures,
+      siteCount,
+      sites: name === 'AU 700' ? au700(r) : genSites({ name, score, instruments, offline, failures, siteCount }, idx, r),
+      downHours: drawn ? drawn.downHours : downHours[i],
+      reviews: drawn ? drawn.reviews : reviews[i],
+      engagement: drawn ? drawn.engagement : engagement[i],
+      down: offline,
+      mReports: offline ? 3 : int(r, 0, 1),
+    }
+  })
 }
 
 export const TYPES: InstrumentType[] = build()
 export const typeById = (id: string) => TYPES.find((t) => t.id === id)
-// The four types selected on the canvas's "Filtered" screen
-export const DRAWN_FILTER_IDS = ['abbott-architect-ci4100', 'au-700', 'bd-phoenix-m50', 'beckman-dxh-900']

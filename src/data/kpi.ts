@@ -1,6 +1,5 @@
 import { bandOf, type Band, type InstrumentType, type Kpi, type Site } from './model'
 import { mean, round1 } from './rng'
-import { DRAWN_FILTER_IDS } from './types'
 
 const emptyCounts = (): Record<Band, number> => ({ low: 0, mid: 0, high: 0, none: 0 })
 const count = (scores: (number | null)[]) => {
@@ -42,7 +41,7 @@ export function siteKpi(sites: Site[], isAll: boolean): Kpi {
     bestTarget: worst ? { id: worst.id, name: worst.name, failures: worst.failures } : null,
     below90: counts.low + counts.mid,
   }
-  if (isAll) Object.assign(k, { score: 88.2, scoreCaption: 'Average of 10 site scores', engagement: 8.0, downPct: 3.1, downHours: 2290, reportsTotal: 46, ready: 2, open: 44, down: 3, mReports: 6 })
+  if (isAll) Object.assign(k, { engagement: 8.0 })
   return k
 }
 
@@ -72,8 +71,6 @@ export function typeKpi(types: InstrumentType[], isAll: boolean): Kpi {
     bestTarget: worst ? { id: worst.id, name: worst.name, failures: worst.failures } : null,
     below90: counts.low + counts.mid,
   }
-  const drawn = types.length === DRAWN_FILTER_IDS.length && DRAWN_FILTER_IDS.every((id) => types.some((t) => t.id === id))
-  if (isAll) Object.assign(k, { score: 87.0, reviews: 10580, engagement: 8.0, downPct: 3.1, downHours: 2290, downCaption: 'across 101 instruments', down: 3, mReports: 6 })
-  else if (drawn) Object.assign(k, { reviews: 2140, engagement: -3.0, downPct: 5.8, downHours: 2720, down: 2, mReports: 3 })
+  void isAll
   return k
 }

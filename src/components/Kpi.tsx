@@ -94,6 +94,6 @@ export function BandChip({ dot, count, label, onClick }: { dot: string; count: n
   )
 }
 
-export function Hero({ children }: { children: ReactNode }) {
-  return <div className="hero-grad flex h-[280px] w-[400px] shrink-0 flex-col justify-between rounded-xl p-4">{children}</div>
+export function Hero({ children, fill }: { children: ReactNode; fill?: boolean }) {
+  return <div className={cx('hero-grad flex h-[280px] flex-col justify-between rounded-xl p-4', fill ? 'min-w-0' : 'w-[400px] shrink-0')}>{children}</div>
 }
