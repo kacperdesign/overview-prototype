@@ -26,7 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
       >
         <div className="flex flex-col gap-4">
-          <div className={cx('group flex h-9 items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
+          <div className={cx('group flex h-9 items-center', collapsed ? 'justify-center' : 'justify-between pr-2 pl-1')}>
             <div className="flex items-center gap-2">
               {collapsed ? (
                 <button
