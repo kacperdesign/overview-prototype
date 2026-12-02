@@ -80,7 +80,7 @@ The canvas contradicts itself in a few places; the prototype makes the figures a
 
 ## Sample: logo on a gradient tile
 
-`http://127.0.0.1:5199/?logo=tile` draws the llama in white on a 32 px square with a 4 px radius filled with the brand
+The sidebar logo is the llama in white on a 32 px square with an 8 px radius filled with the brand
 gradient. Without the parameter the logo is the canvas one. Pick one and the other can go (`src/components/Logo.tsx`).
 
 ## Known differences from the canvas

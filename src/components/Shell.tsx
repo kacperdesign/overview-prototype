@@ -26,7 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
       >
         <div className="flex flex-col gap-4">
-          <div className="group flex h-9 items-center justify-between px-2">
+          <div className={cx('group flex h-9 items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
             <div className="flex items-center gap-2">
               {collapsed ? (
                 <button
@@ -58,7 +58,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <nav className="flex flex-col gap-1" aria-label="Main">
             {NAV.map(({ label, icon: Icon, to }) => {
-              const base = 'flex h-9 items-center gap-3 rounded-lg border-0 px-3 text-[14px] leading-[22px] text-gray-700 no-underline'
+              const base = cx('flex h-9 items-center rounded-lg border-0 text-[14px] leading-[22px] text-gray-700 no-underline', collapsed ? 'justify-center px-0' : 'gap-3 px-3')
               const inner = (
                 <>
                   <Icon size={16} strokeWidth={1.5} className="shrink-0" aria-hidden />
@@ -83,7 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
             })}
           </nav>
         </div>
-        <div className={cx('flex items-center border-t border-gray-200 pt-4 pr-3 pb-4 pl-1.5', collapsed ? 'flex-col gap-3 px-0' : 'justify-between')}>
+        <div className={cx('flex items-center border-t border-gray-200 pt-4 pr-3 pb-4 pl-1.5', collapsed ? 'flex-col gap-3 !px-0' : 'justify-between')}>
           <div className="flex items-center gap-2">
             <div className="flex size-7 items-center justify-center rounded-full bg-gray-200 text-[10px] leading-4 font-semibold tracking-[0.08em] text-gray-700 uppercase">DZ</div>
             {!collapsed && <span className="text-[12px] leading-[18px] text-gray-950">Dominik Ziarno</span>}
